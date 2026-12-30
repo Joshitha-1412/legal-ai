@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+  <title>ML-Powered Legal AI · History View</title>
+
+  <!-- Fonts & Markdown -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    /* (keep all existing styles from original) */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f172a; --card: #111827; --soft: #1f2937; --accent: #22c55e;
+      --accent-soft: rgba(34,197,94,0.1); --ml-accent: #6366f1; --ml-soft: rgba(99,102,241,0.1);
+      --text: #e5e7eb; --text-muted: #9ca3af; --danger: #ef4444; --border: #374151;
+      --highlight-bg: rgba(250,204,21,0.25); --highlight-border: #eab308;
+      --header-height: 60px; --footer-height: 40px; --panel-gap: 12px; --panel-padding: 12px;
+    }
+    body {
+      font-family: 'Inter', sans-serif; background: radial-gradient(circle at 20% 10%, #1e293b, #020617 70%);
+      color: var(--text); height: 100vh; width: 100vw; display: flex; flex-direction: column;
+      overflow: hidden; position: fixed;
+    }
+    header {
+      height: var(--header-height); padding: 0 20px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      backdrop-filter: blur(10px); background: rgba(2,6,23,0.8); flex-shrink: 0; z-index: 10;
+    }
+    .logo { font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    .ml-badge { background: var(--ml-accent); color: white; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .status-badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: var(--accent-soft); border: 1px solid var(--accent); white-space: nowrap; }
+    .ml-status { background: var(--ml-soft); border-color: var(--ml-accent); }
+    .header-btn {
+      background: transparent; border: 1px solid var(--border); border-radius: 30px; padding: 6px 14px;
+      font-size: 13px; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 6px;
+      transition: 0.2s; white-space: nowrap;
+    }
+    .header-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .header-btn.danger:hover { border-color: var(--danger); background: rgba(239,68,68,0.1); }
+    .header-btn.ml-btn:hover { border-color: var(--ml-accent); background: var(--ml-soft); }
+    main {
+      flex: 1; display: grid; grid-template-columns: 280px 1fr 280px; gap: var(--panel-gap);
+      padding: var(--panel-gap); min-height: 0; height: calc(100vh - var(--header-height) - var(--footer-height));
+      overflow: hidden;
+    }
+    @media (max-width: 1200px) { main { grid-template-columns: 260px 1fr 260px; } }
+    @media (max-width: 1000px) { main { grid-template-columns: 240px 1fr 240px; } }
+    @media (max-width: 900px) { main { grid-template-columns: 220px 1fr 220px; } }
+    .panel {
+      background: rgba(17,24,39,0.85); border: 1px solid var(--border); border-radius: 16px;
+      padding: var(--panel-padding); backdrop-filter: blur(12px); display: flex; flex-direction: column;
+      overflow: hidden; min-height: 0; height: 100%; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-shrink: 0; }
+    .panel h3, .panel-header h3 { font-size: 14px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 6px; margin: 0; }
+    .panel-badge { font-size: 10px; padding: 2px 6px; border-radius: 12px; background: var(--ml-soft); color: var(--ml-accent); border: 1px solid var(--ml-accent); }
+    .ml-icon { color: var(--ml-accent); font-size: 12px; }
+    .scrollable { overflow-y: auto; overflow-x: hidden; flex: 1; min-height: 0; padding-right: 4px; }
+    .scrollable::-webkit-scrollbar { width: 4px; }
+    .scrollable::-webkit-scrollbar-track { background: transparent; }
+    .scrollable::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .scrollable::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    .drop {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 12px 8px; text-align: center;
+      cursor: pointer; transition: 0.2s; margin-bottom: 10px; flex-shrink: 0; background: rgba(0,0,0,0.2);
+    }
+    .drop.drag { border-color: var(--accent); background: var(--accent-soft); }
+    .drop small { color: var(--text-muted); font-size: 11px; }
+    input[type=file] { display: none; }
+    .file-list { display: flex; flex-direction: column; gap: 6px; }
+    .file-item {
+      background: #020617; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+      font-size: 13px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+      transition: 0.2s;
+    }
+    .file-item:hover { border-color: var(--accent); }
+    .file-item.active { border-color: var(--accent); background: var(--accent-soft); }
+    .file-info { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+    .file-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+    .importance-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .file-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .file-actions button {
+      background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px;
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .file-actions button:hover { background: rgba(239,68,68,0.2); color: var(--danger); }
+    .action-buttons { display: flex; gap: 6px; margin-top: 8px; flex-shrink: 0; }
+    .action-buttons button {
+      background: transparent; border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px;
+      font-size: 12px; color: var(--text-muted); cursor: pointer; flex: 1;
+    }
+    .action-buttons button:hover { border-color: var(--accent); color: var(--text); }
+    .legal-terms { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; max-height: 80px; overflow-y: auto; padding: 4px 0; }
+    .legal-term {
+      background: var(--ml-soft); border: 1px solid var(--ml-accent); border-radius: 16px; padding: 4px 10px;
+      font-size: 11px; color: var(--text); cursor: pointer; white-space: nowrap;
+    }
+    .legal-term:hover { background: var(--ml-accent); }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0; }
+    .stat-card { background: #020617; border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+    .stat-value { font-size: 18px; font-weight: 600; color: var(--accent); line-height: 1.2; }
+    .stat-label { color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .progress-bar { width: 100%; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin: 8px 0 12px; }
+    .progress-fill { height: 100%; background: var(--ml-accent); transition: width 0.3s; }
+    .clauses { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .clause {
+      padding: 8px 10px; border-radius: 8px; cursor: pointer; border: 1px solid transparent;
+      background: #0f172a; display: flex; justify-content: space-between; align-items: center;
+    }
+    .clause:hover { border-color: var(--border); background: #1e293b; }
+    .clause.highlight { background: var(--highlight-bg); border-color: var(--highlight-border); }
+    .clause-score { font-size: 10px; color: var(--text-muted); padding: 2px 6px; background: rgba(0,0,0,0.3); border-radius: 12px; }
+    .modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; flex-shrink: 0; }
+    .mode {
+      background: #1e293b; border: 1px solid var(--border); border-radius: 20px; padding: 6px 4px;
+      font-size: 12px; text-align: center; cursor: pointer; transition: 0.1s; font-weight: 500;
+    }
+    .mode.active { background: var(--accent); border-color: var(--accent); color: #022c22; }
+    .mode.ml-mode.active { background: var(--ml-accent); border-color: var(--ml-accent); }
+    .output { height: 100%; overflow-y: auto; line-height: 1.6; font-size: 14px; padding-right: 8px; word-wrap: break-word; }
+    .typing { border-right: 2px solid var(--accent); animation: blink 1s infinite; display: inline-block; width: 2px; }
+    @keyframes blink { 0%,100%{ border-color: transparent } 50%{ border-color: var(--accent) } }
+    .btn {
+      background: var(--accent); border: none; border-radius: 10px; padding: 8px 16px; cursor: pointer;
+      font-weight: 600; color: #022c22; font-size: 13px; white-space: nowrap;
+    }
+    .btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+    .btn.ml-btn { background: var(--ml-accent); color: white; }
+    .btn.small { padding: 5px 10px; font-size: 12px; }
+    .action-row { display: flex; gap: 8px; margin-top: 10px; flex-shrink: 0; }
+    .chat { display: flex; gap: 8px; margin-top: 10px; flex-shrink: 0; }
+    .chat input {
+      flex: 1; background: #020617; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+      color: var(--text); font-size: 13px; min-width: 0;
+    }
+    .chat input:focus { outline: none; border-color: var(--accent); }
+    .risk { padding: 8px 10px; border-radius: 8px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); font-size: 13px; margin-bottom: 6px; cursor: pointer; word-wrap: break-word; }
+    .risk:hover { background: rgba(239,68,68,0.15); }
+    .obligation-item { padding: 6px 8px; border-bottom: 1px dashed var(--border); font-size: 12px; }
+    .key-sentence { padding: 8px; border-radius: 8px; background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); font-size: 12px; margin-bottom: 6px; cursor: pointer; }
+    .compare-section { background: #020617; padding: 12px; border-radius: 12px; margin-top: 10px; }
+    .compare-select { width: 100%; background: #111; color: white; border: 1px solid var(--border); padding: 8px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
+    .compare-result { margin-top: 8px; font-size: 12px; max-height: 150px; overflow-y: auto; padding: 8px; background: #0f172a; border-radius: 8px; }
+    .highlight { background: rgba(34,197,94,0.28); padding: 2px 5px; border-radius: 4px; box-shadow: 0 0 0 1px rgba(34,197,94,0.35); animation: flash 1.2s ease; }
+    @keyframes flash { 0%{ background: rgba(34,197,94,0.55) } 100%{ background: rgba(34,197,94,0.25) } }
+    .spinner { border: 2px solid rgba(255,255,255,0.1); border-top: 2px solid var(--accent); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: inline-block; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .empty-state { color: var(--text-muted); text-align: center; padding: 20px; font-size: 13px; font-style: italic; }
+    footer {
+      height: var(--footer-height); padding: 0 20px; border-top: 1px solid var(--border); font-size: 11px;
+      color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;
+      background: rgba(2,6,23,0.6); backdrop-filter: blur(5px); flex-shrink: 0;
+    }
+    @media (max-width: 800px) {
+      :root { --panel-gap: 8px; --panel-padding: 8px; }
+      .header-actions .status-badge { display: none; }
+      .header-btn span { display: none; }
+      .header-btn { padding: 6px 10px; }
+    }
+    @media (max-width: 700px) {
+      main { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
+      .panel { max-height: 100%; }
+    }
+
+    /* NEW: history panel overlay / page */
+    .history-panel {
+      position: fixed; top: var(--header-height); right: 0; bottom: var(--footer-height); width: 380px;
+      background: var(--card); border-left: 1px solid var(--border); box-shadow: -4px 0 20px rgba(0,0,0,0.5);
+      transform: translateX(100%); transition: transform 0.3s ease; z-index: 50;
+      display: flex; flex-direction: column; backdrop-filter: blur(16px);
+      border-radius: 16px 0 0 16px; border: 1px solid var(--border); border-right: none;
+    }
+    .history-panel.open { transform: translateX(0); }
+    .history-header {
+      padding: 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between;
+      align-items: center;
+    }
+    .history-header h2 { font-size: 16px; font-weight: 600; color: var(--accent); }
+    .close-history { background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 0 8px; }
+    .close-history:hover { color: var(--danger); }
+    .history-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .history-item {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      transition: 0.2s;
+    }
+    .history-item:hover { border-color: var(--accent); }
+    .history-item-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .history-item-title strong { font-size: 14px; color: white; }
+    .history-item-date { font-size: 10px; color: var(--text-muted); }
+    .history-item-preview { font-size: 12px; color: var(--text-muted); margin: 4px 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-item-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .history-item-actions button {
+      background: transparent; border: 1px solid var(--border); border-radius: 16px; padding: 4px 10px;
+      font-size: 11px; color: var(--text); cursor: pointer;
+    }
+    .history-item-actions button:hover { border-color: var(--accent); }
+    .history-item-actions button.delete-history:hover { border-color: var(--danger); color: var(--danger); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    ⚖️ Legal Buddy
+    <span class="ml-badge">ML-Powered</span>
+  </div>
+  <div class="header-actions">
+    <span class="status-badge ml-status" id="mlStatus">🧠 ML: Active</span>
+    <span class="status-badge" id="backendStatus">✅ Backend</span>
+    <!-- NEW: History button -->
+    <button class="header-btn" id="historyToggleBtn" title="View History">📋 <span>History</span></button>
+    <button class="header-btn" id="newChatBtn" title="New Chat">💬 <span>New</span></button>
+    <button class="header-btn ml-btn" id="analyzeBtn" title="Deep Analysis">🔍 <span>Analyze</span></button>
+    <button class="header-btn danger" id="deleteBtn" title="Delete">🗑️ <span>Delete</span></button>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT, CENTER, RIGHT panels -->
+  <div class="panel">
+    <div class="panel-header"><h3>📎 Documents <span class="panel-badge">ML Filtered</span></h3></div>
+    <label class="drop" id="drop" for="fileInput">
+      <div><strong>⬇️ Drop or click</strong></div>
+      <small>PDF, DOCX, TXT (max 5 files)</small>
+    </label>
+    <input type="file" id="fileInput" accept=".pdf,.docx,.txt" multiple hidden />
+    <div class="scrollable" style="max-height: 120px;"><div id="fileList" class="file-list"></div></div>
+    <div class="action-buttons"><button id="cancelUploadBtn">✕ Cancel last</button><button id="clearAllBtn">🗑 Clear all</button></div>
+    <div class="panel-header" style="margin-top: 8px;"><h3>📊 Document Stats</h3></div>
+    <div class="stats-grid" id="docStats">
+      <div class="stat-card"><div class="stat-value" id="wordCount">0</div><div class="stat-label">Words</div></div>
+      <div class="stat-card"><div class="stat-value" id="readTime">0</div><div class="stat-label">Min read</div></div>
+      <div class="stat-card"><div class="stat-value" id="importanceScore">0%</div><div class="stat-label">Importance</div></div>
+      <div class="stat-card"><div class="stat-value" id="chunkCount">0</div><div class="stat-label">Chunks</div></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="importanceBar" style="width: 0%"></div></div>
+    <div class="panel-header"><h3>🔤 Legal Terms <span class="ml-icon">(ML extracted)</span></h3></div>
+    <div class="legal-terms" id="legalTerms"><span class="legal-term">Loading...</span></div>
+    <div class="panel-header"><h3>📑 Key Clauses</h3></div>
+    <div class="scrollable" style="flex: 1;"><div class="clauses" id="clauses"><div class="clause"><span>Confidentiality</span> <span class="clause-score">high</span></div><div class="clause"><span>Termination</span> <span class="clause-score">high</span></div><div class="clause"><span>Liability</span> <span class="clause-score">medium</span></div><div class="clause"><span>Payment Terms</span> <span class="clause-score">high</span></div><div class="clause"><span>Governing Law</span> <span class="clause-score">medium</span></div><div class="clause"><span>Indemnification</span> <span class="clause-score">high</span></div><div class="clause"><span>Force Majeure</span> <span class="clause-score">low</span></div></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h3>🧠 AI Summary · <span id="activeDocLabel" style="color: var(--accent);">no document</span></h3><div class="modes" id="modes"><div class="mode active" data-mode="tldr">TL;DR</div><div class="mode" data-mode="risks">Risks</div><div class="mode" data-mode="clauses">Clauses</div><div class="mode ml-mode" data-mode="ml_summary">ML</div></div></div>
+    <div class="scrollable" style="flex: 1;"><div class="output" id="output"><div class="empty-state">👈 Select a document to begin</div></div></div>
+    <div class="action-row"><button class="btn small" id="export">📥 Export</button><button class="btn secondary small" id="share">🔗 Share</button><button class="btn ml-btn small" id="extractKey">🔑 Key Points</button></div>
+    <div class="chat"><input placeholder="Ask about this document..." id="chatInput" /><button class="btn small" id="send">Ask</button></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h3>⚠️ Risk Detection</h3><span class="panel-badge">ML analyzed</span></div>
+    <div class="scrollable" style="max-height: 130px;" id="risks"><div class="empty-state">No risks identified</div></div>
+    <div class="panel-header" style="margin-top: 8px;"><h3>📌 Key Obligations</h3></div>
+    <div class="scrollable" style="max-height: 100px;" id="obligations"><div class="empty-state">No obligations found</div></div>
+    <div class="panel-header" style="margin-top: 8px;"><h3>🔍 Key Sentences</h3></div>
+    <div class="scrollable" style="max-height: 100px;" id="keySentences"><div class="empty-state">Select a document</div></div>
+    <div class="panel-header" style="margin-top: 8px;"><h3>🔄 Compare Documents</h3></div>
+    <div class="compare-section"><select id="compareA_select" class="compare-select"><option value="">— Select first document —</option></select><select id="compareB_select" class="compare-select"><option value="">— Select second document —</option></select><button id="compareBtn" class="btn secondary small" style="width: 100%;">Compare</button><div id="compareResult" class="compare-result"></div></div>
+  </div>
+</main>
+
+<footer><div>⚡ ML-powered · spaCy + NLTK · Real-time</div><div>© 2024 · Legal AI Assistant</div></footer>
+
+<!-- NEW: History panel (initially hidden) -->
+<div class="history-panel" id="historyPanel">
+  <div class="history-header">
+    <h2>📋 Chat & Analysis History</h2>
+    <button class="close-history" id="closeHistoryBtn">&times;</button>
+  </div>
+  <div class="history-list" id="historyList">
+    <!-- History items will be injected here -->
+    <div class="empty-state">No history yet</div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- CONFIG ----------
+    const API_BASE = window.location.origin;
+    let sessionId = localStorage.getItem('chat_session_id');
+
+    // Initialize session
+    async function initSession() {
+      try {
+        const response = await fetch(`${API_BASE}/api/session/init`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: sessionId })
+        });
+        const data = await response.json();
+        sessionId = data.session_id;
+        localStorage.setItem('chat_session_id', sessionId);
+        return data;
+      } catch (e) {
+        console.error('Session init failed:', e);
+        return { session_id: null, history: [] };
+      }
+    }
+
+    // ---------- STATE ----------
+    let documents = [];
+    let activeDocId = null;
+    let abortController = null;
+
+    // DOM elements - FIXED: Correct IDs for file upload
+    const drop = document.getElementById('drop');
+    const fileInput = document.getElementById('fileInput');
+    const output = document.getElementById('output');
+    const risksDiv = document.getElementById('risks');
+    const obligationsDiv = document.getElementById('obligations');
+    const fileListDiv = document.getElementById('fileList');
+    const legalTermsDiv = document.getElementById('legalTerms');
+    const keySentencesDiv = document.getElementById('keySentences');
+    const compareASelect = document.getElementById('compareA_select');
+    const compareBSelect = document.getElementById('compareB_select');
+    const compareBtn = document.getElementById('compareBtn');
+    const compareResult = document.getElementById('compareResult');
+    const activeDocLabel = document.getElementById('activeDocLabel');
+    const cancelBtn = document.getElementById('cancelUploadBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const newChatBtn = document.getElementById('newChatBtn');
+    const deleteBtn = document.getElementById('deleteBtn');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const extractKeyBtn = document.getElementById('extractKey');
+    const backendStatus = document.getElementById('backendStatus');
+    const mlStatus = document.getElementById('mlStatus');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('send');
+    const exportBtn = document.getElementById('export');
+    const shareBtn = document.getElementById('share');
+
+    // Stats elements
+    const wordCount = document.getElementById('wordCount');
+    const readTime = document.getElementById('readTime');
+    const importanceScore = document.getElementById('importanceScore');
+    const chunkCount = document.getElementById('chunkCount');
+    const importanceBar = document.getElementById('importanceBar');
+
+    // ----- NEW: History elements -----
+    const historyToggleBtn = document.getElementById('historyToggleBtn');
+    const historyPanel = document.getElementById('historyPanel');
+    const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+    const historyListDiv = document.getElementById('historyList');
+    
+    // Mock history data
+    let mockHistory = [
+      { id: 'hist1', date: '2024-03-08 14:32', docName: 'employment_contract.pdf', preview: 'Summary: This agreement sets terms...', messages: 4 },
+      { id: 'hist2', date: '2024-03-07 09:15', docName: 'nda_template.docx', preview: 'Risk analysis: High liability in section 5...', messages: 2 },
+      { id: 'hist3', date: '2024-03-06 18:40', docName: 'lease_agreement.pdf', preview: 'Key clauses: Termination, Renewal...', messages: 7 },
+    ];
+
+    // Render history panel
+    function renderHistory() {
+      if (mockHistory.length === 0) {
+        historyListDiv.innerHTML = '<div class="empty-state">No history yet</div>';
+        return;
+      }
+      let html = '';
+      mockHistory.forEach(item => {
+        html += `
+          <div class="history-item" data-id="${item.id}">
+            <div class="history-item-title">
+              <strong>${item.docName}</strong>
+              <span class="history-item-date">${item.date}</span>
+            </div>
+            <div class="history-item-preview">${item.preview} (${item.messages} messages)</div>
+            <div class="history-item-actions">
+              <button class="view-history" data-id="${item.id}">👁️ View</button>
+              <button class="delete-history" data-id="${item.id}">🗑️ Delete</button>
+            </div>
+          </div>
+        `;
+      });
+      historyListDiv.innerHTML = html;
+
+      document.querySelectorAll('.delete-history').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-id');
+          mockHistory = mockHistory.filter(h => h.id !== id);
+          renderHistory();
+          if (mockHistory.length === 0) historyListDiv.innerHTML = '<div class="empty-state">No history yet</div>';
+        });
+      });
+
+      document.querySelectorAll('.view-history').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-id');
+          const item = mockHistory.find(h => h.id === id);
+          if (item) {
+            output.innerHTML = `<div class="empty-state">📜 Loaded history: ${item.docName}<br>Preview: ${item.preview}</div>`;
+            historyPanel.classList.remove('open');
+          }
+        });
+      });
+    }
+
+    // History toggle
+    if (historyToggleBtn) {
+      historyToggleBtn.addEventListener('click', () => {
+        historyPanel.classList.toggle('open');
+        renderHistory();
+      });
+    }
+    
+    if (closeHistoryBtn) {
+      closeHistoryBtn.addEventListener('click', () => {
+        historyPanel.classList.remove('open');
+      });
+    }
+
+    // Helper: fetch with error handling
+    async function apiCall(url, options = {}) {
+      try {
+        const res = await fetch(url, options);
+        if (!res.ok) {
+          const errorText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errorText}`);
+        }
+        return await res.json();
+      } catch (e) {
+        console.error('API error', e);
+        throw e;
+      }
+    }
+
+    // Check backend health
+    async function checkBackendHealth() {
+      try {
+        const response = await fetch(`${API_BASE}/health`);
+        if (response.ok) {
+          backendStatus.innerHTML = '✅ Backend';
+          mlStatus.innerHTML = '🧠 ML: Active';
+        } else {
+          backendStatus.innerHTML = '❌ Backend';
+          mlStatus.innerHTML = '🧠 ML: Limited';
+        }
+      } catch (e) {
+        backendStatus.innerHTML = '❌ Offline';
+        mlStatus.innerHTML = '🧠 ML: Offline';
+      }
+    }
+
+    // Load existing documents
+    async function loadDocuments() {
+      try {
+        const data = await apiCall(`${API_BASE}/api/documents?session_id=${sessionId}`);
+        if (data.documents && data.documents.length > 0) {
+          for (const doc of data.documents) {
+            documents.push({
+              doc_id: doc.doc_id,
+              filename: doc.filename,
+              type: doc.type,
+              chunks: doc.chunks || 0,
+              importance_score: doc.importance_score || 0.5,
+              legal_terms: doc.legal_terms || []
+            });
+          }
+          renderFileList();
+          if (documents.length > 0) {
+            await setActiveDoc(documents[0].doc_id);
+          }
+        }
+      } catch (e) {
+        console.log('No existing documents');
+      }
+    }
+
+    // Upload file
+    async function uploadFileToServer(file) {
+      const formData = new FormData();
+      formData.append('file', file);
+      if (sessionId) {
+        formData.append('session_id', sessionId);
+      }
+
+      const res = await fetch(`${API_BASE}/upload`, {
+        method: 'POST',
+        body: formData
+      });
+      if (!res.ok) throw new Error('upload failed');
+      return await res.json();
+    }
+
+    // Chat with Gemini
+    async function askQuestion(question) {
+      const url = `${API_BASE}/chat`;
+      const data = await apiCall(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: question,
+          session_id: sessionId
+        })
+      });
+      return data.response;
+    }
+
+    // ML Analysis
+    async function getMLAnalysis(docId) {
+      try {
+        const data = await apiCall(`${API_BASE}/api/documents/${docId}/analyze`);
+        return data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Generate summary
+    async function generateSummary(filename, mode = 'tldr') {
+      const prompts = {
+        'tldr': `Provide a concise TL;DR summary of "${filename}" in 3 sentences.`,
+        'risks': `List the key risks in "${filename}" as bullet points.`,
+        'clauses': `Extract the main clauses from "${filename}" with brief explanations.`,
+        'ml_summary': `Analyze "${filename}" and provide: 1) Summary 2) Key terms 3) Critical clauses 4) Risk level`
+      };
+      return await askQuestion(prompts[mode] || prompts['tldr']);
+    }
+
+    // Update document stats
+    function updateDocStats(doc) {
+      if (!doc) return;
+
+      const words = doc.summary ? doc.summary.split(' ').length : 0;
+      wordCount.textContent = words || '0';
+      readTime.textContent = Math.max(1, Math.ceil(words / 200));
+      importanceScore.textContent = Math.round((doc.importance_score || 0.5) * 100) + '%';
+      chunkCount.textContent = doc.chunks || '0';
+
+      const importanceWidth = (doc.importance_score || 0.5) * 100;
+      importanceBar.style.width = importanceWidth + '%';
+    }
+
+    // Render file list
+    function renderFileList() {
+      let html = '';
+      documents.forEach(doc => {
+        const activeClass = (activeDocId === doc.doc_id) ? 'active' : '';
+        const importanceColor = doc.importance_score > 0.7 ? '#22c55e' :
+                               doc.importance_score > 0.4 ? '#eab308' : '#ef4444';
+
+        html += `<div class="file-item ${activeClass}" data-doc-id="${doc.doc_id}">
+          <div class="file-info">
+            <span class="importance-dot" style="background: ${importanceColor};"></span>
+            <span class="file-name" title="${doc.filename}">📄 ${doc.filename}</span>
+          </div>
+          <div class="file-actions">
+            <button class="remove-doc" data-id="${doc.doc_id}" title="Remove">🗑️</button>
+          </div>
+        </div>`;
+      });
+      fileListDiv.innerHTML = html || '<div class="empty-state">No documents</div>';
+
+      // Update dropdowns
+      let options = '<option value="">— Select —</option>';
+      documents.forEach(doc => {
+        options += `<option value="${doc.doc_id}">${doc.filename}</option>`;
+      });
+      compareASelect.innerHTML = options;
+      compareBSelect.innerHTML = options;
+
+      // Add event listeners
+      document.querySelectorAll('.remove-doc').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-id');
+          await deleteFileOnServer(id);
+          removeDocument(id);
+        });
+      });
+
+      document.querySelectorAll('.file-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const id = item.dataset.docId;
+          if (id) setActiveDoc(id);
+        });
+      });
+    }
+
+    async function removeDocument(docId, skipServerDelete = false) {
+      if (!skipServerDelete) {
+        await deleteFileOnServer(docId).catch(() => {});
+      }
+      documents = documents.filter(d => d.doc_id !== docId);
+      if (activeDocId === docId) {
+        activeDocId = documents.length ? documents[0].doc_id : null;
+      }
+      if (documents.length === 0) {
+        activeDocId = null;
+        output.innerHTML = '<div class="empty-state">👈 Select a document to begin</div>';
+        risksDiv.innerHTML = '<div class="empty-state">No risks identified</div>';
+        obligationsDiv.innerHTML = '<div class="empty-state">No obligations found</div>';
+        legalTermsDiv.innerHTML = '<span class="legal-term">No terms</span>';
+        keySentencesDiv.innerHTML = '<div class="empty-state">Select a document</div>';
+        activeDocLabel.innerText = 'no document';
+        updateDocStats({ importance_score: 0, chunks: 0 });
+      } else {
+        if (activeDocId) await renderActiveDoc(activeDocId);
+        else await setActiveDoc(documents[0].doc_id);
+      }
+      renderFileList();
+    }
+
+    async function deleteFileOnServer(docId) {
+      try {
+        await apiCall(`${API_BASE}/api/documents/${docId}`, { method: 'DELETE' });
+      } catch (e) {}
+    }
+
+    async function setActiveDoc(id) {
+      activeDocId = id;
+      await renderActiveDoc(id);
+      renderFileList();
+    }
+
+    async function renderActiveDoc(id) {
+      const doc = documents.find(d => d.doc_id === id);
+      if (!doc) return;
+      activeDocLabel.innerText = doc.filename;
+
+      // Show loading
+      output.innerHTML = '<div style="display: flex; justify-content: center; padding: 20px;"><span class="spinner"></span></div>';
+      risksDiv.innerHTML = '<div style="padding: 10px; text-align: center;"><span class="spinner" style="width: 16px; height: 16px;"></span></div>';
+      obligationsDiv.innerHTML = '<div style="padding: 10px; text-align: center;"><span class="spinner" style="width: 16px; height: 16px;"></span></div>';
+      legalTermsDiv.innerHTML = '<span class="legal-term">Loading...</span>';
+      keySentencesDiv.innerHTML = '<div style="padding: 10px; text-align: center;"><span class="spinner" style="width: 16px; height: 16px;"></span></div>';
+
+      try {
+        // Get ML analysis
+        const mlAnalysis = await getMLAnalysis(id);
+        if (mlAnalysis) {
+          doc.mlAnalysis = mlAnalysis;
+          doc.importance_score = mlAnalysis.metadata?.importance_score || 0.5;
+
+          // Update legal terms
+          if (mlAnalysis.legal_terms && mlAnalysis.legal_terms.result) {
+            const terms = mlAnalysis.legal_terms.result.split('\n').filter(t => t.trim());
+            if (terms.length > 0) {
+              legalTermsDiv.innerHTML = terms
+                .map(term => `<span class="legal-term" data-term="${term}">${term.substring(0, 20)}...</span>`)
+                .join('');
+            } else {
+              legalTermsDiv.innerHTML = '<span class="legal-term">No terms</span>';
+            }
+          } else {
+            legalTermsDiv.innerHTML = '<span class="legal-term">No terms</span>';
+          }
+
+          updateDocStats(doc);
+        }
+
+        // Get active mode
+        const activeMode = document.querySelector('.mode.active')?.dataset.mode || 'tldr';
+
+        // Fetch summary
+        const summary = await generateSummary(doc.filename, activeMode);
+        doc.summary = summary;
+
+        // Fetch risks & obligations
+        const riskAnswer = await askQuestion(`List 3-5 key risks and 3-5 key obligations from "${doc.filename}" as JSON with "risks" and "obligations" arrays.`);
+
+        let risks = ['Liability exposure', 'Termination penalties'];
+        let obligations = ['Payment terms', 'Delivery schedules'];
+
+        try {
+          const jsonMatch = riskAnswer.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            risks = parsed.risks || risks;
+            obligations = parsed.obligations || obligations;
+          }
+        } catch (e) {}
+
+        risksDiv.innerHTML = risks.map(r =>
+          `<div class="risk" data-risk="${r}">⚠️ ${r}</div>`
+        ).join('') || '<div class="empty-state">No risks identified</div>';
+
+        obligationsDiv.innerHTML = obligations.map(o =>
+          `<div class="obligation-item">• ${o}</div>`
+        ).join('') || '<div class="empty-state">No obligations found</div>';
+
+        // Stream output
+        streamMarkdown(summary, output);
+
+        // Add risk click handlers
+        document.querySelectorAll('#risks .risk').forEach(el => {
+          el.addEventListener('click', () => {
+            const riskText = el.getAttribute('data-risk') || el.innerText.replace(/[⚠️]/g,'').trim();
+            highlightText(riskText);
+          });
+        });
+
+      } catch (e) {
+        output.innerHTML = '<div class="empty-state">❌ Failed to load</div>';
+        risksDiv.innerHTML = '<div class="empty-state">Error loading risks</div>';
+        obligationsDiv.innerHTML = '<div class="empty-state">Error loading obligations</div>';
+        legalTermsDiv.innerHTML = '<span class="legal-term">Error</span>';
+        keySentencesDiv.innerHTML = '<div class="empty-state">Error</div>';
+      }
+    }
+
+    function highlightText(text) {
+      document.querySelectorAll('.clause').forEach(c => c.classList.remove('highlight'));
+      const targetClause = Array.from(document.querySelectorAll('.clause')).find(c =>
+        c.innerText.toLowerCase().includes(text.toLowerCase())
+      );
+      if (targetClause) targetClause.classList.add('highlight');
+
+      let html = output.innerHTML;
+      const regex = new RegExp(`(${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      if (html.match(regex)) {
+        output.innerHTML = html.replace(regex, `<mark class="highlight">$1</mark>`);
+      }
+    }
+
+    function streamMarkdown(text, targetEl) {
+      if (abortController) abortController.abort();
+      abortController = new AbortController();
+      targetEl.innerHTML = '';
+      let i = 0;
+      const interval = setInterval(() => {
+        i += 3;
+        targetEl.innerHTML = marked.parse(text.slice(0, i)) + '<span class="typing"></span>';
+        targetEl.scrollTop = targetEl.scrollHeight;
+        if (i >= text.length) {
+          clearInterval(interval);
+          targetEl.innerHTML = marked.parse(text);
+        }
+      }, 20);
+    }
+
+    // FIXED: File handling - proper event listeners
+    if (drop) {
+      drop.addEventListener('dragover', e => { 
+        e.preventDefault(); 
+        drop.classList.add('drag'); 
+      });
+      
+      drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+      
+      drop.addEventListener('drop', e => {
+        e.preventDefault();
+        drop.classList.remove('drag');
+        const files = Array.from(e.dataTransfer.files);
+        if (files.length > 0) {
+          handleFiles(files);
+        }
+      });
+      
+      drop.addEventListener('click', () => {
+        if (fileInput) fileInput.click();
+      });
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener('change', e => {
+        const files = Array.from(e.target.files);
+        if (files.length > 0) {
+          handleFiles(files);
+        }
+        // Clear input so same file can be uploaded again
+        fileInput.value = '';
+      });
+    }
+
+    async function handleFiles(files) {
+      if (!files.length) return;
+      
+      // Filter allowed files
+      const allowedTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+      const validFiles = files.filter(f => {
+        return allowedTypes.includes(f.type) || f.name.endsWith('.txt') || f.name.endsWith('.pdf') || f.name.endsWith('.docx');
+      });
+
+      if (validFiles.length === 0) {
+        alert('Please upload PDF, DOCX, or TXT files only');
+        return;
+      }
+
+      if (documents.length + validFiles.length > 5) {
+        alert('Maximum 5 documents allowed');
+        return;
+      }
+
+      for (const f of validFiles) {
+        try {
+          output.innerHTML = `<div style="padding: 20px; text-align: center;"><span class="spinner"></span> Uploading ${f.name}...</div>`;
+
+          const result = await uploadFileToServer(f);
+          documents.push({
+            doc_id: result.doc_id,
+            filename: result.filename,
+            type: result.type || f.name.split('.').pop(),
+            chunks: result.chunks || 1,
+            importance_score: result.metadata?.importance_score || 0.5,
+            legal_terms: result.metadata?.legal_terms || []
+          });
+        } catch (e) {
+          alert(`Upload failed for ${f.name}: ${e.message}`);
+        }
+      }
+      renderFileList();
+      if (!activeDocId && documents.length) {
+        await setActiveDoc(documents[0].doc_id);
+      }
+    }
+
+    // Mode toggle
+    document.querySelectorAll('.mode').forEach(m => {
+      m.addEventListener('click', async function() {
+        document.querySelectorAll('.mode').forEach(x => x.classList.remove('active'));
+        this.classList.add('active');
+        if (activeDocId) {
+          const doc = documents.find(d => d.doc_id === activeDocId);
+          if (doc) {
+            output.innerHTML = '<div style="padding: 20px; text-align: center;"><span class="spinner"></span></div>';
+            try {
+              const mode = this.dataset.mode;
+              const summary = await generateSummary(doc.filename, mode);
+              streamMarkdown(summary, output);
+            } catch (e) {
+              output.innerHTML = '<div class="empty-state">❌ Failed to load</div>';
+            }
+          }
+        }
+      });
+    });
+
+    // Clause click handlers
+    document.querySelectorAll('.clause').forEach(clause => {
+      clause.addEventListener('click', () => {
+        const clauseText = clause.querySelector('span')?.innerText || clause.innerText;
+        highlightText(clauseText);
+      });
+    });
+
+    // Button handlers
+    if (exportBtn) {
+      exportBtn.onclick = () => {
+        if (!activeDocId) return alert('No document selected');
+        const content = output.innerText || 'No summary';
+        const blob = new Blob([content], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'legal-summary.txt';
+        a.click();
+      };
+    }
+
+    if (shareBtn) {
+      shareBtn.onclick = () => {
+        const dummyLink = `${window.location.origin}/share/${Date.now()}`;
+        navigator.clipboard?.writeText(dummyLink).then(() => {
+          alert('Link copied!');
+        }).catch(() => {
+          alert('Share link: ' + dummyLink);
+        });
+      };
+    }
+
+    if (extractKeyBtn) {
+      extractKeyBtn.onclick = async () => {
+        if (!activeDocId) { alert('Select a document first'); return; }
+        const doc = documents.find(d => d.doc_id === activeDocId);
+        if (!doc) return;
+
+        output.innerHTML = '<div style="padding: 20px; text-align: center;"><span class="spinner"></span></div>';
+
+        try {
+          const answer = await askQuestion(`Extract the 5 most important points from "${doc.filename}" as bullet points.`);
+          streamMarkdown(answer, output);
+        } catch (e) {
+          output.innerHTML = '<div class="empty-state">❌ Extraction failed</div>';
+        }
+      };
+    }
+
+    if (analyzeBtn) {
+      analyzeBtn.onclick = async () => {
+        if (!activeDocId) { alert('Select a document first'); return; }
+        const doc = documents.find(d => d.doc_id === activeDocId);
+        if (!doc) return;
+
+        output.innerHTML = '<div style="padding: 20px; text-align: center;"><span class="spinner"></span> Deep analysis...</div>';
+
+        try {
+          const answer = await askQuestion(`Provide a comprehensive analysis of "${doc.filename}" including:
+            - Document purpose
+            - Key parties
+            - Critical dates
+            - Risk assessment
+            - Recommendations`);
+          streamMarkdown(answer, output);
+        } catch (e) {
+          output.innerHTML = '<div class="empty-state">❌ Analysis failed</div>';
+        }
+      };
+    }
+
+    if (sendBtn) {
+      sendBtn.onclick = async () => {
+        const q = chatInput.value.trim();
+        if (!q) return;
+        if (!activeDocId) { alert('Select a document first'); return; }
+        const doc = documents.find(d => d.doc_id === activeDocId);
+        if (!doc) return;
+
+        output.innerHTML = '<div style="padding: 20px; text-align: center;"><span class="spinner"></span></div>';
+        chatInput.value = '';
+
+        try {
+          const answer = await askQuestion(`Regarding "${doc.filename}": ${q}`);
+          streamMarkdown(`**Q:** ${q}\n\n**A:** ${answer}`, output);
+        } catch (e) {
+          output.innerHTML = '<div class="empty-state">❌ Question failed</div>';
+        }
+      };
+    }
+
+    if (chatInput) {
+      chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && sendBtn) sendBtn.click();
+      });
+    }
+
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', () => {
+        if (documents.length > 0) {
+          const last = documents[documents.length-1];
+          removeDocument(last.doc_id, false);
+        }
+      });
+    }
+
+    if (clearAllBtn) {
+      clearAllBtn.addEventListener('click', async () => {
+        for (const doc of [...documents]) {
+          await deleteFileOnServer(doc.doc_id).catch(() => {});
+        }
+        documents = [];
+        activeDocId = null;
+        output.innerHTML = '<div class="empty-state">👈 Select a document to begin</div>';
+        risksDiv.innerHTML = '<div class="empty-state">No risks identified</div>';
+        obligationsDiv.innerHTML = '<div class="empty-state">No obligations found</div>';
+        legalTermsDiv.innerHTML = '<span class="legal-term">No terms</span>';
+        keySentencesDiv.innerHTML = '<div class="empty-state">Select a document</div>';
+        activeDocLabel.innerText = 'no document';
+        renderFileList();
+        updateDocStats({ importance_score: 0, chunks: 0 });
+      });
+    }
+
+    if (newChatBtn) {
+      newChatBtn.addEventListener('click', () => {
+        if (clearAllBtn) clearAllBtn.click();
+      });
+    }
+
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', async () => {
+        if (!activeDocId) { alert('No active document'); return; }
+        await removeDocument(activeDocId);
+      });
+    }
+
+    if (compareBtn) {
+      compareBtn.addEventListener('click', async () => {
+        const idA = compareASelect.value;
+        const idB = compareBSelect.value;
+        if (!idA || !idB || idA === idB) {
+          compareResult.innerText = 'Select two different documents.';
+          return;
+        }
+        const docA = documents.find(d => d.doc_id === idA);
+        const docB = documents.find(d => d.doc_id === idB);
+        if (!docA || !docB) return;
+
+        compareResult.innerHTML = '<div style="text-align: center;"><span class="spinner" style="width: 16px; height: 16px;"></span></div>';
+
+        try {
+          const answer = await askQuestion(`Compare these two documents:
+          Document A: ${docA.filename}
+          Document B: ${docB.filename}
+
+          Compare: 1) Structure 2) Risk levels 3) Key differences 4) Which is better?`);
+          compareResult.innerHTML = marked.parse(answer);
+        } catch (e) {
+          compareResult.innerHTML = '❌ Comparison failed';
+        }
+      });
+    }
+
+    // Initialize
+    async function init() {
+      await initSession();
+      await checkBackendHealth();
+      await loadDocuments();
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Expense Management System</title>
+<style>
+body { font-family: Arial; background:#f2f2f2; }
+.container { width:500px; margin:50px auto; background:white;
+padding:30px; border-radius:10px; box-shadow:0 0 10px gray; }
+h1 { text-align:center; color:#333; }
+label { display:block; margin-top:15px; font-weight:bold; }
+input, select { width:100%; padding:10px; margin-top:5px;
+box-sizing:border-box; }
+button { width:100%; padding:12px; margin-top:20px;
+background:#333; color:white; border:none; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Expense Management System</h1>
+<form action="ExpenseServlet" method="post">
+<label>Expense Title</label>
+<input type="text" name="title" required>
+<label>Amount</label>
+<input type="number" name="amount" step="0.01" required>
+<label>Category</label>
+<select name="category" required>
+<option value="">Select Category</option>
+<option value="Food">Food</option>
+<option value="Travel">Travel</option>
+<option value="Shopping">Shopping</option>
+<option value="Education">Education</option>
+<option value="Medical">Medical</option>
+<option value="Other">Other</option>
+</select>
+<label>Date</label>
+<input type="date" name="expense_date" required>
+<button type="submit">Add Expense</button>
+</form>
+</div>
+</body>
+</html>
+

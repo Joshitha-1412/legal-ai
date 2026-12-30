@@ -1,0 +1,32 @@
+# Environment & secrets
+.env
+*.env.local
+
+# Python virtual environments & cache
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Node
+node_modules/
+
+# Runtime / user data & logs
+uploads/
+chat_history/
+chat_histories/
+chat_logs/
+chat_sessions/
+flask_session/
+embeddings_cache/
+*.log
+
+# Generated ML model artifacts (auto-trained on startup)
+*.joblib
+
+# Editor / scratch files
+tempCodeRunnerFile.py
+.vscode/
+.DS_Store
+Thumbs.db

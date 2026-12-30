@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant — Smart Document & Chat System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(145deg, #1e2b5e 0%, #3b2b6b 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .header {
+            background: linear-gradient(115deg, #4f46e5 0%, #7c3aed 80%);
+            color: white;
+            padding: 28px 36px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .header h1 {
+            font-size: 2.6rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .header p {
+            font-size: 1.15rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 780px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: #f6f7fb;
+            padding: 24px 16px;
+            border-right: 1px solid #e2e4ed;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .sidebar-section h3 {
+            color: #1f1f3a;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding-left: 8px;
+            border-left: 3px solid #4f46e5;
+        }
+
+        .feature-btn {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            background: white;
+            border: 1px solid #dee1ec;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #1e1f36;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .feature-btn:hover {
+            background: #e9ebf9;
+            border-color: #4f46e5;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(79, 70, 229, 0.15);
+        }
+
+        .feature-btn.active {
+            background: #4f46e5;
+            color: white;
+            border-color: #4f46e5;
+            box-shadow: 0 8px 16px rgba(79, 70, 229, 0.25);
+        }
+
+        .feature-btn.active span {
+            color: white;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            position: relative;
+        }
+
+        .model-selector {
+            padding: 16px 24px;
+            background: #f9fafc;
+            border-bottom: 1px solid #eef0f5;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .model-selector label {
+            font-weight: 600;
+            color: #2d2f4b;
+            font-size: 0.9rem;
+        }
+
+        .model-selector select {
+            padding: 10px 18px;
+            border: 1px solid #cfd6e6;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            background: white;
+            min-width: 240px;
+            cursor: pointer;
+            color: #111827;
+            font-weight: 500;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .model-selector select:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 28px 28px 20px 28px;
+            overflow-y: auto;
+            max-height: 400px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            padding: 16px 22px;
+            border-radius: 26px;
+            max-width: 78%;
+            line-height: 1.5;
+            font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            word-break: break-word;
+        }
+
+        .user-message {
+            background: #4f46e5;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+        }
+
+        .bot-message {
+            background: #f0f2fa;
+            color: #1e293b;
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+        }
+
+        /* Unified Input Area */
+        .unified-input-area {
+            padding: 16px 24px 20px 24px;
+            background: white;
+            border-top: 1px solid #eef2f6;
+        }
+
+        .unified-card {
+            background: #f4f6fc;
+            border-radius: 32px;
+            border: 1px solid #e3e7f2;
+            padding: 12px 12px 12px 20px;
+        }
+
+        .text-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .text-row input {
+            flex: 1;
+            padding: 12px 4px;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            outline: none;
+            color: #1e1f36;
+        }
+
+        .text-row input::placeholder {
+            color: #8891b0;
+        }
+
+        .text-row button {
+            padding: 10px 28px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.15s;
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.3);
+            white-space: nowrap;
+        }
+
+        .text-row button:hover {
+            background: #6366f1;
+            transform: scale(1.02);
+        }
+
+        .file-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 4px 0 0 0;
+            border-top: 1px dashed #cad0e5;
+            margin-top: 6px;
+            padding-top: 12px;
+        }
+
+        .file-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1e1f36;
+            border: 1px solid #cad0e5;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .file-label:hover {
+            background: #e9ebf9;
+            border-color: #4f46e5;
+        }
+
+        .file-label span {
+            font-size: 1.3rem;
+        }
+
+        #file-info {
+            color: #4b556b;
+            font-size: 0.9rem;
+            background: #e9ecf5;
+            padding: 5px 14px;
+            border-radius: 30px;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Knowledge Graph */
+        .knowledge-graph {
+            padding: 20px 24px;
+            background: #f4f7ff;
+            border-top: 1px solid #e9ecf5;
+        }
+        
+        .result-area {
+            padding: 20px 24px;
+            background: #fbfcff;
+            border-top: 1px solid #e9ecf5;
+        }
+
+        .result-area h3 {
+            font-size: 1.1rem;
+            color: #1f2937;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-area pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            background: #f4f7fd;
+            padding: 18px;
+            border-radius: 24px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            border: 1px solid #e0e7ff;
+        }
+
+        .graph-node {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 6px 8px 6px 0;
+            background: #4f46e5;
+            color: white;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 4px 10px rgba(79,70,229,0.25);
+        }
+
+        .status {
+            padding: 12px 24px;
+            margin: 8px 24px 0 24px;
+            border-radius: 60px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status.success {
+            background: #dff9e6;
+            color: #0b5432;
+            border: 1px solid #a3e0bc;
+            display: block;
+        }
+
+        .status.error {
+            background: #fee9e7;
+            color: #a12b2b;
+            border: 1px solid #fbb5b5;
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #4f46e5;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 900px) {
+            .main-content { flex-direction: column; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #dce2f0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Write Buddy <span style="font-size: 1.8rem;">⚡</span></h1>
+            <p>Write Assist — Powered by Gemini AI</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <h3>🔮 Features</h3>
+                    <button class="feature-btn active" id="btnChat" onclick="setFeature('chat')">
+                        <span>💬</span> Regular Chat
+                    </button>
+                    <button class="feature-btn" id="btnSemantic" onclick="setFeature('semantic')">
+                        <span>🔍</span> Semantic Error Detection
+                    </button>
+                    <button class="feature-btn" id="btnExpand" onclick="setFeature('expand')">
+                        <span>📝</span> Content Expansion
+                    </button>
+                    <button class="feature-btn" id="btnPlagiarism" onclick="setFeature('plagiarism')">
+                        <span>✅</span> Plagiarism Check
+                    </button>
+                    <button class="feature-btn" id="btnStructure" onclick="setFeature('structure')">
+                        <span>📋</span> Document Structure
+                    </button>
+                    <button class="feature-btn" id="btnKnowledge" onclick="setFeature('knowledge')">
+                        <span>🧠</span> Knowledge Graph
+                    </button>
+                </div>
+                <div style="margin-top: auto; font-size:0.8rem; color:#a5a9c0; padding:16px 8px; border-top:1px dashed #d5dceb;">
+                    ⚙️ Ctrl+K to focus chat
+                </div>
+            </div>
+
+            <!-- Main Panel -->
+            <div class="chat-area">
+                <div class="model-selector">
+                    <label>🧠 Model:</label>
+                    <select id="modelSelect">
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash (fast)</option>
+                        <option value="gemini-1.5-pro" selected>Gemini 1.5 Pro (balanced)</option>
+                    </select>
+                </div>
+
+                <!-- Messages Area -->
+                <div class="messages" id="messages">
+                    <div class="message bot-message">
+                        👋 Hello! I'm your AI assistant. Select a feature and start typing or upload a file.
+                    </div>
+                </div>
+
+                <!-- Unified Input -->
+                <div class="unified-input-area">
+                    <div class="unified-card">
+                        <div class="text-row">
+                            <input type="text" id="userInput" placeholder="Type your request here..." onkeypress="handleKeyPress(event)">
+                            <button onclick="handleUnifiedSend()">Send</button>
+                        </div>
+                        <div class="file-row">
+                            <label class="file-label" for="unifiedFileInput">
+                                <span>📎</span> Attach File
+                            </label>
+                            <input type="file" id="unifiedFileInput" accept=".txt,.pdf,.docx" onchange="updateFileInfo(this)" style="display: none;">
+                            <span id="file-info">No file selected</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Knowledge Graph -->
+                <div class="knowledge-graph" id="knowledgeGraph" style="display: none;">
+                    <h3>🧬 Knowledge Graph Entities</h3>
+                    <div id="graphNodes"></div>
+                </div>
+
+                <!-- Status -->
+                <div class="status" id="status"></div>
+
+                <!-- Result Area -->
+                <div class="result-area" id="resultArea" style="display: none;">
+                    <h3>📋 Result</h3>
+                    <pre id="resultContent"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let currentFeature = 'chat';
+        let currentAttachedFile = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setFeature('chat');
+            
+            // Keyboard shortcut
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'k') {
+                    e.preventDefault();
+                    document.getElementById('userInput')?.focus();
+                }
+            });
+        });
+
+        // Set active feature
+        function setFeature(feature) {
+            currentFeature = feature;
+
+            // Update button states
+            const btnIds = {
+                'chat': 'btnChat',
+                'semantic': 'btnSemantic',
+                'expand': 'btnExpand',
+                'plagiarism': 'btnPlagiarism',
+                'structure': 'btnStructure',
+                'knowledge': 'btnKnowledge'
+            };
+
+            document.querySelectorAll('.feature-btn').forEach(btn => btn.classList.remove('active'));
+            if (btnIds[feature]) {
+                document.getElementById(btnIds[feature])?.classList.add('active');
+            }
+
+            // Show/hide panels
+            const kgDiv = document.getElementById('knowledgeGraph');
+            const resultDiv = document.getElementById('resultArea');
+
+            if (feature === 'knowledge') {
+                kgDiv.style.display = 'block';
+                resultDiv.style.display = 'block';
+                document.getElementById('resultContent').innerText = 'Upload a file or type text to extract knowledge graph entities.';
+            } else if (feature === 'chat') {
+                kgDiv.style.display = 'none';
+                resultDiv.style.display = 'none';
+            } else {
+                kgDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+                document.getElementById('resultContent').innerText = `Ready for ${feature}. Use the input below.`;
+            }
+        }
+
+        // Update file info
+        function updateFileInfo(input) {
+            const file = input.files[0];
+            if (file) {
+                currentAttachedFile = file;
+                document.getElementById('file-info').innerText = `${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+            } else {
+                currentAttachedFile = null;
+                document.getElementById('file-info').innerText = 'No file selected';
+            }
+        }
+
+        // Handle Enter key
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                handleUnifiedSend();
+            }
+        }
+
+        // Main send function
+        async function handleUnifiedSend() {
+            const textInput = document.getElementById('userInput');
+            const text = textInput.value.trim();
+            const file = currentAttachedFile;
+            const model = document.getElementById('modelSelect').value;
+
+            if (!text && !file) {
+                showStatus('Please enter text or attach a file.', 'error');
+                return;
+            }
+
+            // Show loading
+            const loadingId = addMessage('⏳ Processing...', 'bot', true);
+
+            try {
+                const formData = new FormData();
+                if (file) {
+                    formData.append('file', file);
+                }
+                formData.append('text', text);
+                formData.append('model', model);
+                
+                // Map feature to action
+                let action = currentFeature;
+                if (currentFeature === 'semantic') action = 'semantic';
+                else if (currentFeature === 'knowledge') action = 'knowledge-graph';
+                else if (currentFeature === 'plagiarism') action = 'plagiarism';
+                else if (currentFeature === 'expand') action = 'expand';
+                else if (currentFeature === 'structure') action = 'structure';
+                else if (currentFeature === 'chat') action = 'analyze';
+                
+                formData.append('action', action);
+
+                // Make API call
+                const response = await fetch('/api/process-document', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                removeLoadingMessage();
+
+                if (data.error) {
+                    showStatus(`Error: ${data.error}`, 'error');
+                    addMessage(`Error: ${data.error}`, 'bot');
+                } else {
+                    if (currentFeature === 'chat') {
+                        addMessage(data.result, 'bot');
+                    } else {
+                        // Display in result panel
+                        let resultText = data.result;
+                        if (typeof resultText === 'object') {
+                            resultText = JSON.stringify(resultText, null, 2);
+                        }
+                        document.getElementById('resultContent').innerText = resultText;
+                        document.getElementById('resultArea').style.display = 'block';
+                        
+                        // Update knowledge graph if needed
+                        if (currentFeature === 'knowledge') {
+                            try {
+                                const kgData = typeof data.result === 'string' ? 
+                                    JSON.parse(data.result) : data.result;
+                                if (kgData.entities) {
+                                    updateKnowledgeGraph(kgData);
+                                }
+                            } catch (e) {
+                                // If not JSON, just show entities from text
+                                const entities = resultText.match(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\b/g) || [];
+                                updateKnowledgeGraph({ entities: [...new Set(entities)].slice(0, 10) });
+                            }
+                            document.getElementById('knowledgeGraph').style.display = 'block';
+                        }
+                        
+                        addMessage(`✅ ${currentFeature} completed. Check the result panel.`, 'bot');
+                    }
+                }
+
+                // Clear input
+                textInput.value = '';
+                
+                // Optionally clear file
+                // currentAttachedFile = null;
+                // document.getElementById('file-info').innerText = 'No file selected';
+                // document.getElementById('unifiedFileInput').value = '';
+
+            } catch (error) {
+                removeLoadingMessage();
+                showStatus(`Error: ${error.message}`, 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        // Message functions
+        function addMessage(text, sender, isLoading = false) {
+            const messages = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+
+            if (isLoading) {
+                messageDiv.innerHTML = `<span class="loading"></span> ${text}`;
+            } else {
+                messageDiv.textContent = text;
+            }
+
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+            return messageDiv;
+        }
+
+        function removeLoadingMessage() {
+            const messages = document.getElementById('messages');
+            const lastMsg = messages.lastElementChild;
+            if (lastMsg && lastMsg.classList.contains('bot-message') && lastMsg.innerHTML.includes('loading')) {
+                lastMsg.remove();
+            }
+        }
+
+        // Update knowledge graph display
+        function updateKnowledgeGraph(graphData) {
+            const graphDiv = document.getElementById('graphNodes');
+            graphDiv.innerHTML = '';
+            
+            let entities = [];
+            if (graphData && graphData.entities) {
+                if (Array.isArray(graphData.entities)) {
+                    entities = graphData.entities;
+                } else if (typeof graphData.entities === 'object') {
+                    entities = Object.keys(graphData.entities);
+                }
+            }
+            
+            if (entities.length > 0) {
+                entities.slice(0, 15).forEach(entity => {
+                    const node = document.createElement('span');
+                    node.className = 'graph-node';
+                    node.textContent = entity;
+                    graphDiv.appendChild(node);
+                });
+            } else {
+                graphDiv.innerHTML = '<span class="graph-node">No entities found</span>';
+            }
+        }
+
+        // Status helper
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.className = `status ${type}`;
+            status.textContent = message;
+            status.style.display = 'block';
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 3500);
+        }
+
+        // Export functions
+        window.setFeature = setFeature;
+        window.handleKeyPress = handleKeyPress;
+        window.handleUnifiedSend = handleUnifiedSend;
+        window.updateFileInfo = updateFileInfo;
+    </script>
+</body>
+</html>
